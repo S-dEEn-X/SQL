@@ -1,0 +1,73 @@
+---
+              ROW_NUMBER()
+                   │
+                   ▼
+              OVER (...)
+                   │
+          ┌────────┴────────┐
+          ▼                 ▼
+    PARTITION BY         ORDER BY
+       "Who?"             "Which order?"
+TEMPLATE::
+
+SELECT *
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY customer_id
+            ORDER BY updated_at DESC
+        ) AS rn
+    FROM customers
+) t
+WHERE rn = 1;
+
+---
+
+Problem — Latest Order per Customer
+
+Given a customer_orders table:
+
+order_id	customer_id	order_date	amount
+101	1	2026-01-05	500
+102	1	2026-03-15	700
+103	1	2026-03-15	300
+104	2	2026-01-20	900
+105	2	2026-03-01	400
+106	3	2026-02-05	800
+107	3	2026-04-10	600
+Requirement
+
+Find the latest order for each customer.
+If a customer has multiple orders on the same date, select the order with the highest order_id.
+SELECT
+    order_id,
+    customer_id,
+    order_date,
+    amount
+FROM (
+    SELECT
+        order_id,
+        customer_id,
+        order_date,
+        amount,
+        ROW_NUMBER() OVER (
+            PARTITION BY customer_id
+            ORDER BY order_date DESC, order_id DESC
+        ) AS rn
+    FROM customer_orders
+) t
+WHERE rn = 1;
+-----------------------------------------------------------------------------------------------
+Find the 2nd highest distinct salary in each department, and return ALL employees having that salary.
+SELECT *
+FROM (
+    SELECT *,
+           DENSE_RANK() OVER (
+               PARTITION BY department
+               ORDER BY salary DESC
+           ) AS rnk
+    FROM employees
+) t
+WHERE rnk = 2;
+------------------------------------------------------------------------------------------------
