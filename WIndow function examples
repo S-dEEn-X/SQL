@@ -1,0 +1,51 @@
+Question 2 — Find employees earning more than their department average
+
+Given:
+
+employees
++----+------+------------+--------+
+| id | name | department | salary |
++----+------+------------+--------+
+| 1  | A    | IT         | 100000 |
+| 2  | B    | IT         | 90000  |
+| 3  | C    | IT         | 60000  |
+| 4  | D    | HR         | 120000 |
+| 5  | E    | HR         | 80000  |
+| 6  | F    | HR         | 70000  |
++----+------+------------+--------+
+SELECT name
+FROM (
+    SELECT *,
+           AVG(salary) OVER (PARTITION BY department) AS avg_salary
+    FROM employees
+) t
+WHERE salary > avg_salary;
+Question 2: Find the customer(s) whose total order amount is greater than the average total order amount across all customers.
+orders
++----------+------------+--------+
+| order_id | customer   | amount |
++----------+------------+--------+
+| 1        | A          | 500    |
+| 2        | A          | 700    |
+| 3        | B          | 300    |
+| 4        | B          | 400    |
+| 5        | B          | 500    |
+| 6        | C          | 1000   |
++----------+------------+--------+
+
+SELECT customer, total_amount
+FROM (
+    SELECT customer,
+           SUM(amount) AS total_amount
+    FROM orders
+    GROUP BY customer
+) t
+WHERE total_amount > (
+    SELECT AVG(total_amount)
+    FROM (
+        SELECT customer,
+               SUM(amount) AS total_amount
+        FROM orders
+        GROUP BY customer
+    ) x
+);
