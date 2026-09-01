@@ -1,0 +1,57 @@
+orders
+
+customer_id | order_date | amount
+------------|------------|-------
+C1          | 2026-01-01 | 500
+C1          | 2026-01-05 | 700
+C1          | 2026-01-10 | 400
+C2          | 2026-01-02 | 300
+C2          | 2026-01-08 | 600
+
+Question 1
+
+Write a query that produces:
+
+customer_id
+order_date
+amount
+previous_amount
+
+SELECT
+    customer_id,
+    order_date,
+    amount,
+    LAG(amount) OVER (
+        PARTITION BY customer_id
+        ORDER BY order_date
+    ) AS previous_amount
+FROM orders;
+
+Question 2
+
+Then modify it to produce:
+
+customer_id
+order_date
+amount
+previous_amount
+difference
+
+WITH cte AS (
+    SELECT
+        customer_id,
+        order_date,
+        amount,
+        LAG(amount) OVER (
+            PARTITION BY customer_id
+            ORDER BY order_date
+        ) AS previous_amount
+    FROM orders
+)
+SELECT
+    customer_id,
+    order_date,
+    amount,
+    previous_amount,
+    amount - previous_amount AS difference
+FROM cte;
