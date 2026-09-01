@@ -1,0 +1,7 @@
+LAG() lets you access a value from a previous row without doing a self-join.
+
+LAG(column)
+OVER (
+    PARTITION BY ...
+    ORDER BY ...
+)
